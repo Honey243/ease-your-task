@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row">
+  <div class="col-md-9 mx-auto">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="text-center mb-3">My Tasks</h4>
+        <form method="GET" class="mb-3 d-flex">
+          <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            class="form-control me-2"
+            placeholder="Search tasks..."
+          >
+          <button class="btn btn-outline-primary">Search</button>
+        </form>
+        <form method="POST" action="{% url 'add_task' %}" class="d-flex mb-3">
+          {% csrf_token %}
+          <input
+            type="text"
+            name="title"
+            class="form-control me-2"
+            placeholder="New task..."
+            required
+          >
+          <button class="btn btn-primary">Add</button>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-dark text-center">
+              <tr>
+                <th>Done</th>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in tasks %}
+              <tr data-id="{{ task.id }}">
+                <td class="text-center">
+                  <input
+                    type="checkbox"
+                    class="form-check-input toggle-task"
+                    {% if task.completed %}checked{% endif %}
+                  >
+                </td>
+                <td>
+                  <span class="task-title {% if task.completed %}text-decoration-line-through text-muted{% endif %}">
+                    {{ task.title }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <span class="badge {% if task.completed %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                    {% if task.completed %}Completed{% else %}Pending{% endif %}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <a href="{% url 'edit_task' task.id %}" class="btn btn-sm btn-warning">Edit</a>
+                  <a href="{% url 'delete_task' task.id %}"
+                     class="btn btn-sm btn-danger"
+                     onclick="return confirm('Delete this task?')">
+                    Delete
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted">No tasks found</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if tasks.has_other_pages %}
+        <nav>
+          <ul class="pagination justify-content-center">
+            {% if tasks.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&page={{ tasks.previous_page_number }}">Previous</a>
+              </li>
+            {% endif %}
+            <li class="page-item active">
+              <span class="page-link">
+                {{ tasks.number }} / {{ tasks.paginator.num_pages }}
+              </span>
+            </li>
+            {% if tasks.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&page={{ tasks.next_page_number }}">Next</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+document.querySelectorAll('.toggle-task').forEach(box => {
+  box.addEventListener('change', function () {
+    const row = this.closest('tr');
+    const taskId = row.dataset.id;
+
+    fetch(`/tasks/toggle/${taskId}/`)
+      .then(response => response.json())
+      .then(data => {
+        location.reload(); 
+      });
+  });
+});
+</script>
+
+{% endblock %}

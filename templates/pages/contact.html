@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+
+        <h2 class="text-center mb-3">Contact Us</h2>
+
+        <p class="text-center text-muted">
+          Have questions or feedback? We'd love to hear from you.
+        </p>
+
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" placeholder="Your name">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" placeholder="your@email.com">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Message</label>
+            <textarea class="form-control" rows="4" placeholder="Your message"></textarea>
+          </div>
+
+          <button class="btn btn-primary w-100" disabled>
+            Send Message (Demo)
+          </button>
+        </form>
+
+        <p class="text-center text-muted mt-3">
+          * Contact form is for UI demonstration purposes.
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
